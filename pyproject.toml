@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "devreport"
+version = "0.1.0"
+description = "What did I do today? A local daily report over AI-agent sessions and GitHub activity. (Beta)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "sam" }]
+keywords = ["developer-tools", "opencode", "github", "daily-report", "macos"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3",
+  "Topic :: Utilities",
+]
+dependencies = []
+
+[project.scripts]
+devreport = "devreport.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["devreport*"]
