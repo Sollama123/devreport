@@ -3,6 +3,9 @@
 **What did I do today?** A local, read-only daily report over your AI coding-agent
 sessions and GitHub activity.
 
+📖 **[Full project overview →](OVERVIEW.md)** — architecture, data sources,
+verification, CLI reference, roadmap and FAQ. · [Vision](VISION.md)
+
 ![status: beta](https://img.shields.io/badge/status-beta-orange)
 ![python: 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)
 ![dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)
