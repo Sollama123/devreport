@@ -37,36 +37,69 @@ DevReport · 2026-12-11 · Friday
     repos  OLLAMA123/Top-Frame-Plugins, OLLAMA123/top-frame
 ```
 
-## Quick start
+## Install & quick start
+
+Requires Python 3.9+ and Git. Install the command directly from GitHub (no clone
+or runtime dependencies required):
 
 ```sh
-# from the repo root — no dependencies, Python 3.9+
-python3 -m devreport              # today
-python3 -m devreport 2026-12-09   # any day
-python3 -m devreport yesterday    # yesterday
-python3 -m devreport --json       # machine-readable (for the menu-bar app later)
+pipx install 'git+https://github.com/samckaplan/devreport.git'
+devreport --demo --html -o report.html --open
 ```
 
-Install it as a command:
+The demo is fictional and works without OpenCode or GitHub. If `pipx` is not
+installed, see [pipx installation](https://pipx.pypa.io/stable/installation/),
+or install into a virtual environment with pip:
 
 ```sh
-pipx install .        # or: pip install --user .
-devreport
+python3 -m venv .venv
+. .venv/bin/activate              # Windows: .venv\Scripts\activate
+python -m pip install 'git+https://github.com/samckaplan/devreport.git'
+devreport --demo --html -o report.html
 ```
+
+To install from a local checkout instead, run `pipx install .` or
+`python -m pip install .` from the repository root. You can also run
+`python3 -m devreport` directly from the checkout without installing.
+
+For your real report, OpenCode's database must be present at
+`~/.local/share/opencode/opencode.db` (or supply `--db PATH` or `OPENCODE_DB`).
+GitHub activity is optional: install the [GitHub CLI](https://cli.github.com/)
+and run `gh auth login`, or use `--no-github` to stay offline.
+
+```sh
+devreport --html -o report.html --open          # visual report, last 7 days
+devreport yesterday --html --days 14 -o week.html # up to 31 days of history
+devreport --html --no-github -o report.html     # offline, OpenCode only
+devreport                                      # today's text report
+devreport 2026-12-09 --json                    # machine-readable output
+```
+
+The HTML report is a single portable file with no external assets: open it in a
+browser, or use its **Print / save PDF** button. It includes daily activity,
+model and directory breakdowns, token details and GitHub activity for the
+selected day. The chart includes the selected date and previous days; it
+attributes the entire session and cost to its last-active or start date, not
+across each day. GitHub is queried only for the selected day. Reports can
+contain private paths, costs and repository names; protect the saved file and
+share it only with people you trust.
 
 Options:
 
 ```
-devreport [DATE] [--json] [--by updated|created] [--user LOGIN]
-                  [--db PATH] [--no-github] [--version]
+devreport [DATE] [--json | --html] [--days N] [-o PATH] [--open] [--demo]
+                 [--by updated|created] [--user LOGIN] [--db PATH] [--no-github]
 ```
 
+- `--days N` sets HTML history to 1–31 days (default: 7).
+- `-o PATH` / `--output PATH` saves any format; otherwise it prints to stdout.
+  `--open` opens an HTML file and requires `--html -o PATH`.
+- `--demo` uses fictional data and accesses neither OpenCode nor GitHub.
 - `--by updated` (default) attributes a session's spend to the day it was **last
   active** — this matches `opencode-cost`.
 - `--by created` attributes it to the day the session **started**.
-- `--no-github` skips the GitHub half (useful offline).
-- `--db PATH` points at an alternate OpenCode database.
-- `--user LOGIN` overrides the GitHub login (default: whoever `gh` is authed as).
+- `--no-github` skips GitHub; `--db PATH` selects another OpenCode database;
+  `--user LOGIN` overrides the authenticated GitHub login.
 
 ## What it reports
 
@@ -113,7 +146,7 @@ when you don't pass `--no-github`.
 
 | Milestone | What | Status |
 |---|---|---|
-| v0 | CLI: today + any day, OpenCode + GitHub, text/JSON | ✅ done (beta) |
+| v0 | CLI: OpenCode + GitHub, text/JSON and visual HTML | ✅ done (beta) |
 | v1 | SwiftUI menu-bar app, today view | next |
 | v1.5 | Local daily cache, date navigation, sparkline | planned |
 | v2 | Claude Code / Codex logs, files touched | optional |
@@ -133,6 +166,7 @@ Repo layout:
 devreport/
 ├── cli.py              # argument parsing + entry point
 ├── report.py           # text and JSON rendering
+├── html_report.py      # self-contained visual dashboard
 └── sources/
     ├── opencode.py     # read-only SQLite reader
     └── github.py       # gh CLI reader

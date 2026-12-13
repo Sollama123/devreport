@@ -5,11 +5,14 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import webbrowser
+from pathlib import Path
 from datetime import date, timedelta
 from typing import List, Optional
 
 from . import __version__
 from .report import as_dict, render_text
+from .html_report import render_html
 from .sources import github, opencode
 
 
@@ -40,10 +43,27 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="DATE",
         help="day to report on: YYYY-MM-DD, 'today' (default) or 'yesterday'",
     )
-    parser.add_argument(
+    formats = parser.add_mutually_exclusive_group()
+    formats.add_argument(
         "--json",
         action="store_true",
         help="print the report as JSON instead of text",
+    )
+    formats.add_argument(
+        "--html", action="store_true", help="generate a self-contained visual HTML report"
+    )
+    parser.add_argument(
+        "--days", type=int, default=7, metavar="N",
+        help="days of OpenCode history in the HTML report, ending on DATE (1–31; default: 7)",
+    )
+    parser.add_argument(
+        "--output", "-o", metavar="PATH", help="write the report to a file instead of stdout"
+    )
+    parser.add_argument(
+        "--open", action="store_true", help="open the HTML output in your browser (requires --html and --output)"
+    )
+    parser.add_argument(
+        "--demo", action="store_true", help="use fictional preview data; do not access OpenCode or GitHub"
     )
     parser.add_argument(
         "--db",
@@ -74,27 +94,80 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _demo_stats(day: date) -> opencode.DayStats:
+    """A deterministic fictional example, clearly labeled in every format."""
+    sessions = (day.toordinal() * 7 % 6) + 2
+    return opencode.DayStats(
+        day=day, sessions=sessions, sessions_started=max(1, sessions - 2),
+        turns=sessions * 28, messages=sessions * 31, cost=sessions * 0.32,
+        tokens_input=sessions * 182000, tokens_output=sessions * 24000,
+        tokens_reasoning=sessions * 5000, tokens_cache_read=sessions * 42000,
+        tokens_cache_write=sessions * 8000,
+        models=[opencode.Usage("example-model", sessions, sessions * 0.32)],
+        directories=[opencode.Usage("~/projects/example", sessions, sessions * 0.32)],
+    )
+
+
 def main(argv: Optional[List[str]] = None) -> int:
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if not 1 <= args.days <= 31:
+        parser.error("--days must be between 1 and 31")
+    if args.open and (not args.html or not args.output):
+        parser.error("--open requires --html and --output")
+    if args.html and args.day.toordinal() < args.days:
+        parser.error("DATE is too early for the requested --days")
 
     try:
-        stats = opencode.collect(args.day, db_path=args.db, attribution=args.by)
+        if args.demo:
+            stats = _demo_stats(args.day)
+        else:
+            stats = opencode.collect(args.day, db_path=args.db, attribution=args.by)
+        history = []
+        if args.html:
+            for offset in range(args.days - 1, -1, -1):
+                day = args.day - timedelta(days=offset)
+                history.append(stats if offset == 0 else (
+                    _demo_stats(day) if args.demo else
+                    opencode.collect(day, db_path=args.db, attribution=args.by)
+                ))
     except FileNotFoundError as exc:
-        print(f"devreport: {exc}", file=sys.stderr)
+        print(f"devreport: {exc}\nTry --demo --html -o report.html for a preview.", file=sys.stderr)
         return 1
     except Exception as exc:  # noqa: BLE001 - CLI should never traceback at the user
         print(f"devreport: could not read OpenCode data: {exc}", file=sys.stderr)
         return 1
 
-    if args.no_github:
+    if args.demo:
+        gh = github.GitHubDay(commits=8, pushes=3, prs_opened=2, prs_merged=1,
+                              issues_closed=2, repos=["example/project"])
+    elif args.no_github:
         gh = github.GitHubDay(available=False, error="disabled with --no-github")
     else:
         gh = github.collect(args.day, args.user)
 
-    if args.json:
-        print(json.dumps(as_dict(stats, gh), indent=2))
+    if args.html:
+        output = render_html(stats, gh, history, demo=args.demo, attribution=args.by)
+    elif args.json:
+        data = as_dict(stats, gh)
+        if args.demo:
+            data["demo"] = True
+        output = json.dumps(data, indent=2)
     else:
-        print(render_text(stats, gh))
+        output = ("DEMO DATA — fictional preview\n\n" if args.demo else "") + render_text(stats, gh)
+
+    if args.output:
+        try:
+            Path(args.output).write_text(output + "\n", encoding="utf-8")
+        except OSError as exc:
+            print(f"devreport: could not write report: {exc}", file=sys.stderr)
+            return 1
+        if args.open:
+            if not webbrowser.open(Path(args.output).resolve().as_uri()):
+                print("devreport: could not open browser; report was saved", file=sys.stderr)
+                return 1
+    else:
+        print(output)
     return 0
 
 
