@@ -43,7 +43,7 @@ Requires Python 3.9+ and Git. Install the command directly from GitHub (no clone
 or runtime dependencies required):
 
 ```sh
-pipx install 'git+https://github.com/samckaplan/devreport.git'
+pipx install 'git+https://github.com/Sollama123/devreport.git'
 devreport --demo --html -o report.html --open
 ```
 
@@ -54,7 +54,7 @@ or install into a virtual environment with pip:
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate              # Windows: .venv\Scripts\activate
-python -m pip install 'git+https://github.com/samckaplan/devreport.git'
+python -m pip install 'git+https://github.com/Sollama123/devreport.git'
 devreport --demo --html -o report.html
 ```
 

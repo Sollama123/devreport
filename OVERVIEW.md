@@ -5,8 +5,8 @@
 | | |
 |---|---|
 | **Status** | Beta — v0.1.0 |
-| **Repo** | <https://github.com/samckaplan/devreport> (public) |
-| **Owner** | [@samckaplan](https://github.com/samckaplan) |
+| **Repo** | <https://github.com/Sollama123/devreport> (public) |
+| **Owner** | [@Sollama123](https://github.com/Sollama123) |
 | **Created** | 2026-12-11 |
 | **Stack** | Python 3.9+ · standard library only · SwiftUI `MenuBarExtra` planned |
 | **License** | MIT |
@@ -167,7 +167,7 @@ DevReport · 2026-12-09 · Wednesday
 
   GitHub
     31 commits · 6 pushes · 9 PRs opened · 9 PRs merged
-    repos  OLLAMA123/top-frame, samckaplan/canvas-brief
+    repos  OLLAMA123/top-frame, Sollama123/canvas-brief
 ```
 
 ### 3.3 Machine-readable
@@ -360,7 +360,7 @@ The stated goal is **<2s for a full report**, which holds on this machine.
 ### 6.2 GitHub (secondary)
 
 **Access:** authenticated `gh` CLI (`/opt/homebrew/bin/gh`), account
-`samckaplan`. Never tokens in URLs.
+`Sollama123`. Never tokens in URLs.
 
 Two endpoints:
 
@@ -665,7 +665,7 @@ The JSON shape is intended to be the **contract** for the v1 menu-bar app.
 ### 15.2 Run from source
 
 ```sh
-git clone https://github.com/samckaplan/devreport.git
+git clone https://github.com/Sollama123/devreport.git
 cd devreport
 python3 -m devreport
 ```
